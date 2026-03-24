@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUI // Digital Soul</title>
+    <style>
+        /* --- DESIGN SECTION --- */
+        * { box-sizing: border-box; cursor: crosshair; }
+        
+        body { 
+            background-color: #0d0d0d;
+            /* LINK GIF KAMU SUDAH TERPASANG DI SINI */
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                              url('https://files.catbox.moe/kpz6l5.gif'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Consolas', 'Courier New', monospace;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        /* SCANLINE EFFECT */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #wrapper {
+            width: 100%;
+            max-width: 750px;
+            background-color: rgba(10, 10, 10, 0.7); /* Transparan */
+            backdrop-filter: blur(10px); /* Efek blur kaca */
+            border: 1px solid #ff00ff;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+            border-radius: 12px;
+            position: relative;
+            z-index: 5;
+            animation: border-glow 5s infinite;
+        }
+
+        @keyframes border-glow {
+            0%, 100% { border-color: #ff00ff; box-shadow: 0 0 15px rgba(255, 0, 255, 0.3); }
+            50% { border-color: #00ffff; box-shadow: 0 0 25px rgba(0, 255, 255, 0.5); }
+        }
+
+        .header-bar {
+            padding: 10px 15px;
+            font-size: 11px;
+            background: rgba(255, 0, 255, 0.1);
+            color: #00ffff;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px 12px 0 0;
+            letter-spacing: 1px;
+        }
+
+        #console {
+            height: 420px;
+            overflow-y: auto;
+            padding: 20px;
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+
+        /* INTERACTIVE BUTTONS */
+        .btn {
+            display: inline-block;
+            margin: 10px 10px 0 0;
+            padding: 5px 15px;
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: bold;
+            transition: 0.3s;
+            background: rgba(0, 255, 255, 0.05);
+        }
+        .btn:hover { 
+            background: #00ffff; 
+            color: #000; 
+            box-shadow: 0 0 15px #00ffff;
+            transform: translateY(-2px);
+        }
+
+        #commander {
+            width: 100%;
+            background: rgba(0,0,0,0.6);
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #ff00ff;
+            padding: 15px;
+            font-family: inherit;
+            outline: none;
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* TEXT COLORS */
+        .magenta { color: #ff00ff; font-weight: bold; }
+        .cyan { color: #00ffff; }
+        .yellow { color: #ffff00; }
+        .gray { color: #666; }
+
+        #console::-webkit-scrollbar { width: 4px; }
+        #console::-webkit-scrollbar-thumb { background: #ff00ff; }
+    </style>
+</head>
+<body>
+
+<div id="wrapper">
+    <div class="header-bar">
+        <span>RUI_NEURAL_LINK_v3.1</span>
+        <span>LOCATION: FUKUSHIMA_HUB</span>
+    </div>
+    
+    <div id="console">
+        <div id="output">
+            <span class="gray">[INF] Background engine: GIF_STABLE</span><br>
+            <span class="gray">[INF] Neural link established...</span><br>
+            <br>
+            <div id="typing-area"></div>
+        </div>
+    </div>
+    
+    <input type="text" id="commander" placeholder="Type 'help' to explore..." autofocus>
+</div>
+
+<iframe width="0" height="0" src="https://www.youtube.com/embed/nlt5Wa13fFU?autoplay=1&loop=1&playlist=nlt5Wa13fFU" frameborder="0" allow="autoplay"></iframe>
+
+<script>
+    /* --- LOGIC SECTION --- */
+    const output = document.getElementById('typing-area');
+    const commander = document.getElementById('commander');
+
+    const introText = [
+        '<span class="magenta">root@RUI:~$</span> Accessing profile...',
+        'Welcome to my digital fortress. I am <span class="cyan">Rui</span>.',
+        'Bug Hunter, Tester, and Creative Soul.',
+        '<br>',
+        'Status: <span class="yellow">Operating from the shadows.</span>',
+        'Available commands: <span class="cyan">about</span>, <span class="cyan">links</span>, <span class="cyan">clear</span>.',
+        '<br>'
+    ];
+
+    let lineIdx = 0;
+    function typeIntro() {
+        if (lineIdx < introText.length) {
+            let div = document.createElement('div');
+            div.innerHTML = introText[lineIdx];
+            output.appendChild(div);
+            lineIdx++;
+            setTimeout(typeIntro, 350);
+            document.getElementById('console').scrollTop = document.getElementById('console').scrollHeight;
+        }
+    }
+
+    commander.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const cmd = this.value.toLowerCase().trim();
+            const userLine = document.createElement('div');
+            userLine.innerHTML = `<span class="magenta">guest@RUI:~$</span> ${cmd}`;
+            output.appendChild(userLine);
+
+            const res = document.createElement('div');
+            res.style.marginBottom = "15px";
+
+            if (cmd === 'help') {
+                res.innerHTML = `<span class="gray">SYSTEM COMMANDS:</span><br>
+                                 > <span class="cyan">about</span> - Identity summary<br>
+                                 > <span class="cyan">links</span> - External connections<br>
+                                 > <span class="cyan">clear</span> - Flush logs`;
+            } else if (cmd === 'about') {
+                res.innerHTML = `I am a technology enthusiast based in <span class="yellow">Fukushima</span>.<br>Focusing on security testing and building aesthetic web spaces.`;
+            } else if (cmd === 'links') {
+                res.innerHTML = `<div class="links-container">
+                    <a href="https://www.instagram.com/carrot.nick" target="_blank" class="btn">INSTAGRAM</a>
+                    <a href="https://github.com/TnGen" target="_blank" class="btn">GITHUB</a>
+                    <a href="https://www.roblox.com/users/8154619312/profile" target="_blank" class="btn">ROBLOX</a>
+                </div>`;
+            } else if (cmd === 'clear') {
+                output.innerHTML = '<span class="gray">[CONSOLE WIPED]</span><br><br>';
+                res.innerHTML = '';
+            } else {
+                res.innerHTML = `<span style="color:red">Error: Command '${cmd}' not recognized.</span>`;
+            }
+
+            output.appendChild(res);
+            this.value = '';
+            document.getElementById('console').scrollTop = document.getElementById('console').scrollHeight;
+        }
+    });
+
+    window.onload = typeIntro;
+</script>
+
+</body>
+</html>
